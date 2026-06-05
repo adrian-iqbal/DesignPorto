@@ -51,17 +51,56 @@ export function CircularGallery({ projects }: CircularGalleryProps) {
 
   return (
     <>
+      <style>{`
+        .circular-gallery-container {
+          position: relative;
+          width: 100%;
+          height: 520px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          user-select: none;
+        }
+        .gallery-card {
+          position: absolute;
+          width: 320px;
+          height: 420px;
+          border-radius: 24px;
+          overflow: hidden;
+          cursor: pointer;
+        }
+        .gallery-dots {
+          position: absolute;
+          bottom: -40px;
+          left: 50%;
+          transform: translateX(-50%);
+          display: flex;
+          gap: 8px;
+          align-items: center;
+        }
+        @media (max-width: 768px) {
+          .circular-gallery-container {
+            height: 400px;
+          }
+          .gallery-card {
+            width: 220px !important;
+            height: 300px !important;
+          }
+        }
+        @media (max-width: 480px) {
+          .circular-gallery-container {
+            height: 340px;
+          }
+          .gallery-card {
+            width: 180px !important;
+            height: 260px !important;
+          }
+        }
+      `}</style>
+
       <div
         ref={containerRef}
-        style={{
-          position: "relative",
-          width: "100%",
-          height: "520px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          userSelect: "none",
-        }}
+        className="circular-gallery-container"
         onMouseDown={(e) => onDragStart(e.clientX)}
         onMouseMove={(e) => onDragMove(e.clientX)}
         onMouseUp={onDragEnd}
@@ -90,15 +129,13 @@ export function CircularGallery({ projects }: CircularGalleryProps) {
           return (
             <div
               key={project.id}
+              className="gallery-card"
               onClick={() => {
                 if (Math.abs(dragDelta) > 5) return;
                 if (isCenter) setSelectedProject(project);
                 else pos < 0 ? prev() : next();
               }}
               style={{
-                position: "absolute",
-                width: "320px",
-                height: "420px",
                 borderRadius: "24px",
                 overflow: "hidden",
                 cursor: "pointer",
@@ -313,17 +350,7 @@ export function CircularGallery({ projects }: CircularGalleryProps) {
         <NavArrow direction="left" onClick={prev} />
         <NavArrow direction="right" onClick={next} />
 
-        <div
-          style={{
-            position: "absolute",
-            bottom: "-40px",
-            left: "50%",
-            transform: "translateX(-50%)",
-            display: "flex",
-            gap: "8px",
-            alignItems: "center",
-          }}
-        >
+        <div className="gallery-dots">
           {projects.map((_, i) => (
             <div
               key={i}
@@ -446,6 +473,7 @@ function ProjectModal({
           display: "grid",
           gridTemplateColumns: "1fr 1fr",
         }}
+        className="modal-grid"
       >
         {/* LEFT — full image */}
         <div
@@ -455,6 +483,7 @@ function ProjectModal({
             borderRadius: "24px 0 0 24px",
             minHeight: "560px",
           }}
+          className="modal-image-panel"
         >
           {project.image ? (
             <img
@@ -752,7 +781,25 @@ function ProjectModal({
           to { opacity: 1; transform: scale(1) translateY(0); }
         }
         @media (max-width: 640px) {
-          .modal-grid { grid-template-columns: 1fr !important; }
+          .modal-grid {
+            grid-template-columns: 1fr !important;
+            max-height: 90vh;
+            overflow-y: auto;
+          }
+          .modal-image-panel {
+            min-height: 220px !important;
+            border-radius: 24px 24px 0 0 !important;
+            max-height: 260px;
+          }
+        }
+        @media (min-width: 641px) and (max-width: 1024px) {
+          .modal-grid {
+            grid-template-columns: 1fr 1fr !important;
+            max-width: 720px !important;
+          }
+          .modal-image-panel {
+            min-height: 400px !important;
+          }
         }
       `}</style>
     </div>
